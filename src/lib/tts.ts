@@ -5,17 +5,9 @@
  */
 export const DEFAULT_EDGE_VOICE = "en-US-JennyNeural";
 
-/** Opening dua slide — Saudi Arabic male neural for Qur'anic recitation feel. */
-export const ARABIC_EDGE_VOICE = "ar-SA-HamedNeural";
-
-/** Fallback Arabic neural if Hamed is unavailable. */
-export const ARABIC_EDGE_VOICE_FALLBACK = "ar-SA-ZariyahNeural";
-
 /** Voices the TTS API will accept (prevents arbitrary voice injection). */
 export const ALLOWED_EDGE_VOICES = [
   DEFAULT_EDGE_VOICE,
-  ARABIC_EDGE_VOICE,
-  ARABIC_EDGE_VOICE_FALLBACK,
   "en-US-AriaNeural",
   "en-GB-SoniaNeural",
 ] as const;
@@ -34,9 +26,6 @@ export function resolveEdgeVoice(requested?: string | null): string {
 
 /** Pronunciation tweaks applied before any TTS engine speaks. */
 export function prepareSpokenScript(script: string): string {
-  // Leave Arabic (and other non-Latin) scripts untouched.
-  if (/[\u0600-\u06FF]/.test(script)) return script.trim();
-
   return script
     .replace(/FlorIQ/gi, "Florick")
     .replace(/\bcis\b/gi, "C I S")

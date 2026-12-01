@@ -18,9 +18,8 @@ type TtsBody = {
 
 /**
  * Server-side TTS — free Microsoft Edge neural voice (Jenny by default).
- * Optional `voice` in the body selects an allowlisted neural (e.g. Arabic
- * Hamed for the opening dua). Keeps synthesis off the client. Returns MP3
- * for Auto · AI Voice.
+ * Optional `voice` in the body selects an allowlisted English neural.
+ * Keeps synthesis off the client. Returns MP3 for Auto · AI Voice.
  *
  * Pure static `out/` hosts cannot run this route; set NEXT_PUBLIC_TTS_PROXY_URL
  * or fall back to browser speechSynthesis.

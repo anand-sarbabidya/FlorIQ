@@ -288,63 +288,44 @@ function addFlow(pptx: PptxGenJS, slide: PptxGenJS.Slide, items: string[], y: nu
   });
 }
 
-function buildDuaSlide(pptx: PptxGenJS, data: Slide) {
+function buildWelcomeSlide(pptx: PptxGenJS, data: Slide) {
   const s = pptx.addSlide();
   addBackground(pptx, s, true);
-  addEyebrow(s, data.eyebrow || "00 · Opening", true, 0.55);
 
-  const arabic = (data.arabicLines ?? []).join("\n");
-  if (arabic) {
-    s.addText(arabic, {
-      x: M,
-      y: 0.95,
-      w: W - M * 2,
-      h: 3.35,
-      fontSize: 20,
-      fontFace: "Arial",
-      color: C.ivory,
-      align: "center",
-      valign: "middle",
-    });
-  }
-
-  if (data.translation) {
-    s.addText(`"${data.translation}"`, {
-      x: M + 0.8,
-      y: 4.4,
-      w: W - M * 2 - 1.6,
-      h: 1.55,
-      fontSize: 12,
-      fontFace: "Calibri",
-      color: "A8B5AD",
-      align: "center",
-      valign: "top",
-    });
-  }
-
-  if (data.citation) {
-    s.addText(data.citation, {
-      x: M,
-      y: 6.05,
-      w: W - M * 2,
-      h: 0.3,
-      fontSize: 11,
-      fontFace: "Calibri",
-      color: C.gold,
-      align: "center",
-    });
-  }
-
-  s.addText("The Holy Qur’an", {
-    x: M,
-    y: 6.45,
-    w: W - M * 2,
-    h: 0.28,
-    fontSize: 10,
-    fontFace: "Calibri",
-    color: "7A8A82",
-    align: "center",
+  // Soft atmospheric hero poster behind welcome copy
+  addLocalImage(s, data.image ?? "/assets/videos/for-pptx/hero-poster.jpg", {
+    x: 0,
+    y: 0,
+    w: W,
+    h: H,
+    sizing: { type: "cover", w: W, h: H },
+    transparency: 78,
   });
+
+  s.addText(data.title || "Welcome", {
+    x: M,
+    y: 2.7,
+    w: W - M * 2,
+    h: 1,
+    fontSize: 40,
+    fontFace: "Georgia",
+    color: C.ivory,
+    align: "center",
+    valign: "middle",
+  });
+
+  if (data.subtitle) {
+    s.addText(data.subtitle, {
+      x: M,
+      y: 3.85,
+      w: W - M * 2,
+      h: 0.4,
+      fontSize: 14,
+      fontFace: "Calibri",
+      color: "7A8A82",
+      align: "center",
+    });
+  }
 }
 
 function buildTitleSlide(pptx: PptxGenJS, data: Slide) {
@@ -993,8 +974,8 @@ function buildCloseSlide(pptx: PptxGenJS, data: Slide) {
 
 function addSlideByKind(pptx: PptxGenJS, data: Slide) {
   switch (data.kind) {
-    case "dua":
-      buildDuaSlide(pptx, data);
+    case "welcome":
+      buildWelcomeSlide(pptx, data);
       break;
     case "title":
       buildTitleSlide(pptx, data);

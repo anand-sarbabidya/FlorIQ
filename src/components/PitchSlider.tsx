@@ -6,11 +6,9 @@ import AutomationGears from "@/components/liniqo/AutomationGears";
 import GrowthChart from "@/components/liniqo/GrowthChart";
 import { LiniqoSlideProvider } from "@/components/liniqo/LiniqoSlideContext";
 import LiniqoStill from "@/components/liniqo/LiniqoStill";
-import NotificationBell from "@/components/liniqo/NotificationBell";
 import OfficePlant from "@/components/liniqo/OfficePlant";
 import PlantGrowthScroll from "@/components/liniqo/PlantGrowthScroll";
 import PricingTiersLive from "@/components/liniqo/PricingTiers";
-import QuranBook from "@/components/liniqo/QuranBook";
 import SmartHomeScroll from "@/components/liniqo/SmartHomeScroll";
 import TeamAvatars from "@/components/liniqo/TeamAvatars";
 import Image from "next/image";
@@ -99,7 +97,7 @@ function ShapeFlow({
 
 function SlideShell({ slide, children }: { slide: Slide; children: ReactNode }) {
   const isDark =
-    slide.kind === "dua" || slide.kind === "title" || slide.kind === "close";
+    slide.kind === "welcome" || slide.kind === "title" || slide.kind === "close";
   return (
     <article
       className={`slide ${isDark ? "slide--dark" : "slide--light"}`}
@@ -113,57 +111,32 @@ function SlideShell({ slide, children }: { slide: Slide; children: ReactNode }) 
 
 function SlideBody({
   slide,
-  revealDua,
   highlightId = null,
 }: {
   slide: Slide;
-  /** Surah Al-Fātiḥah after fullscreen; welcome message before. */
-  revealDua: boolean;
   highlightId?: string | null;
 }) {
   switch (slide.kind) {
-    case "dua":
+    case "welcome":
       return (
-        <div className="layout layout--dua">
-          {revealDua ? (
-            <>
-              <p className="eyebrow dua__eyebrow">{slide.eyebrow}</p>
-              <div className="dua" dir="rtl" lang="ar">
-                {(slide.arabicLines ?? []).map((line) => (
-                  <p key={line} className="dua__arabic">
-                    {line}
-                  </p>
-                ))}
-              </div>
-              {slide.translation ? (
-                <blockquote className="dua__translation" lang="en">
-                  <p>“{slide.translation}”</p>
-                  {slide.citation ? (
-                    <cite className="dua__citation">{slide.citation}</cite>
-                  ) : null}
-                </blockquote>
-              ) : null}
-              <div className="dua__book">
-                <div className="lq-figure lq-figure--live lq-figure--outline lq-figure--dua-book">
-                  <QuranBook
-                    className="lq-figure__live"
-                    bg="transparent"
-                    line="#52b788"
-                    accent="#d4bc7a"
-                  />
-                </div>
-                <p className="dua__book-caption">The Holy Qur’an</p>
-              </div>
-            </>
-          ) : (
-            <div className="dua-welcome" aria-live="polite">
-              <p className="dua-welcome__bismillah" dir="rtl" lang="ar">
-                بِسْمِ اللَّهِ
-              </p>
-              <p className="dua-welcome__title">Welcome</p>
-              <p className="dua-welcome__hint">Enter full screen to begin</p>
-            </div>
-          )}
+        <div className="layout layout--welcome">
+          {slide.image ? (
+            <Image
+              className="welcome__bg"
+              src={slide.image}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              aria-hidden="true"
+            />
+          ) : null}
+          <div className="welcome" aria-live="polite">
+            <p className="welcome__title">{slide.title}</p>
+            {slide.subtitle ? (
+              <p className="welcome__hint">{slide.subtitle}</p>
+            ) : null}
+          </div>
         </div>
       );
 
@@ -346,11 +319,15 @@ function SlideBody({
               </ol>
             </div>
             <div className="illus-split__art">
-              <div className="lq-figure lq-figure--still-lg">
-                <LiniqoStill
-                  id="smart-thermostat-wall"
-                  alt="Smart thermostat"
-                  className="lq-still lq-still--hero"
+              <div className="visual visual--hero visual--contained visual--soft visual--product-panel">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="visual__photo"
+                  src="/assets/product-lightpink.png"
+                  alt="FlorIQ light-pink finish product unit"
+                  width={1149}
+                  height={1080}
+                  decoding="async"
                 />
               </div>
               <div className="lq-figure lq-figure--live">
@@ -448,10 +425,19 @@ function SlideBody({
               <div className="lq-figure lq-figure--live">
                 <GrowthChart className="lq-figure__live" />
               </div>
-              <div className="lq-figure lq-figure--live lq-figure--secondary">
-                <NotificationBell className="lq-figure__live" />
+              <div className="visual visual--hero visual--contained visual--soft visual--product-panel">
+                <video
+                  className="visual__video"
+                  src="/assets/videos/product-wood-ash.mp4"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label="FlorIQ Wood Ash finish product unit"
+                />
               </div>
-              <p className="lq-hint">Auto tour · hover chart or bell</p>
+              <p className="lq-hint">Auto tour · hover the chart</p>
             </div>
           </div>
         </div>
@@ -535,26 +521,33 @@ function SlideBody({
     case "audience":
       return (
         <div className="layout layout--audience">
-          <p className="eyebrow">{slide.eyebrow}</p>
-          <h2 className="title">{slide.title}</h2>
-          <div className="share-list">
+          <header className="audience-head">
+            <p className="eyebrow">{slide.eyebrow}</p>
+            <h2 className="title">{slide.title}</h2>
+          </header>
+          <div className="share-mosaic" role="list">
             {slide.shares?.map((share, i) => (
-              <div
+              <article
                 key={share.label}
-                className={`share-row forest-card${narrateClass(highlightId, `share-${i}`)}`}
+                role="listitem"
+                className={`share-row share-cell${narrateClass(highlightId, `share-${i}`)}`}
+                style={{ "--share-pct": `${share.pct}%` } as CSSProperties}
               >
-                <div className="share-row__top">
+                <p className="share-cell__pct">
+                  <span>{share.pct}</span>
+                  <sup>%</sup>
+                </p>
+                <div className="share-cell__copy">
                   <strong>{share.label}</strong>
-                  <span>{share.pct}%</span>
+                  <p>{share.body}</p>
                 </div>
-                <div className="share-row__track" aria-hidden="true">
-                  <span style={{ width: `${share.pct}%` }} />
+                <div className="share-cell__meter" aria-hidden="true">
+                  <span />
                 </div>
-                <p>{share.body}</p>
-              </div>
+              </article>
             ))}
           </div>
-          {slide.note ? <p className="footnote">{slide.note}</p> : null}
+          {slide.note ? <p className="footnote audience-note">{slide.note}</p> : null}
         </div>
       );
 
@@ -585,11 +578,15 @@ function SlideBody({
               </ul>
             </div>
             <div className="illus-split__art">
-              <div className="lq-figure lq-figure--still-lg">
-                <LiniqoStill
-                  id="vertical-farm-racks"
-                  alt="Vertical farm racks"
-                  className="lq-still lq-still--hero"
+              <div className="visual visual--hero visual--contained visual--soft visual--product-panel">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="visual__photo"
+                  src="/assets/product-mintgreen.png"
+                  alt="FlorIQ mint-green finish product unit"
+                  width={1148}
+                  height={1080}
+                  decoding="async"
                 />
               </div>
               <div className="lq-figure lq-figure--live">
@@ -769,7 +766,6 @@ export default function PitchSlider() {
   } = usePitchPresenter({
     index,
     goTo,
-    isFullscreen,
   });
 
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
@@ -904,13 +900,11 @@ export default function PitchSlider() {
           {!supported
             ? "Voice not supported in this browser — try Chrome or Edge"
             : mode === "auto"
-              ? slide.kind === "dua" && !isFullscreen
-                ? "Enter full screen to begin the opening"
-                : paused
-                  ? "Paused — click the slide to resume"
-                  : speaking
-                    ? "AI presenting… auto-advances · click slide to pause"
-                    : "Starting voice… unmute the tab if needed"
+              ? paused
+                ? "Paused — click the slide to resume"
+                : speaking
+                  ? "AI presenting… auto-advances · click slide to pause"
+                  : "Starting voice… unmute the tab if needed"
               : "Manual mode — you present; AI is silent"}
         </p>
       </div>
@@ -942,11 +936,10 @@ export default function PitchSlider() {
           }
         >
           <div className="slider__stage-inner" key={animKey}>
-            <LiniqoSlideProvider remountKey={`${index}-${animKey}-${slide.kind === "dua" ? (isFullscreen ? "reveal" : "welcome") : "on"}`}>
+            <LiniqoSlideProvider remountKey={`${index}-${animKey}`}>
               <SlideShell slide={slide}>
                 <SlideBody
                   slide={slide}
-                  revealDua={isFullscreen}
                   highlightId={mode === "auto" ? highlightId : null}
                 />
               </SlideShell>

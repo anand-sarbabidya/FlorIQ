@@ -1,5 +1,5 @@
 export type SlideKind =
-  | "dua"
+  | "welcome"
   | "title"
   | "problem"
   | "solution"
@@ -24,14 +24,8 @@ export type Slide = {
   subtitle?: string;
   note?: string;
   script: string;
-  /** Edge TTS voice override (e.g. Arabic neural for the opening dua). */
+  /** Edge TTS voice override (allowlisted neural). */
   voice?: string;
-  /** Arabic verse lines for the opening dua slide */
-  arabicLines?: string[];
-  /** English translation shown under Arabic on the dua slide */
-  translation?: string;
-  /** Citation / attribution under the translation */
-  citation?: string;
   cards?: SlideCard[];
   stats?: { value: string; label: string }[];
   steps?: { index: string; title: string; body: string; image?: string }[];
@@ -56,26 +50,14 @@ export const PPT_FILENAME = "FlorIQ_Pitch_Deck.pptx";
 
 export const slides: Slide[] = [
   {
-    id: "dua",
-    kind: "dua",
+    id: "welcome",
+    kind: "welcome",
     eyebrow: "00 · Opening",
-    title: "Surah Al-Fātiḥah",
-    arabicLines: [
-      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-      "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
-      "الرَّحْمَٰنِ الرَّحِيمِ",
-      "مَالِكِ يَوْمِ الدِّينِ",
-      "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
-      "اهدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
-      "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
-    ],
-    translation:
-      "In the name of Allah, the Entirely Merciful, the Especially Merciful. [All] praise is [due] to Allah, Lord of the worlds — the Entirely Merciful, the Especially Merciful, Sovereign of the Day of Recompense. It is You we worship and You we ask for help. Guide us to the straight path — the path of those upon whom You have bestowed favor, not of those who have earned [Your] anger or of those who are astray.",
-    citation: "— Surah Al-Fātiḥah 1:1–7",
-    /** Arabic neural voice for Auto · AI Voice recitation */
-    voice: "ar-SA-HamedNeural",
-    script:
-      "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ. الرَّحْمَٰنِ الرَّحِيمِ. مَالِكِ يَوْمِ الدِّينِ. إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ. اهدِنَا الصِّرَاطَ الْمُسْتَقِيمَ. صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ.",
+    title: "Welcome",
+    subtitle: "Enter full screen to begin",
+    image: "/assets/videos/for-pptx/hero-poster.jpg",
+    imageAlt: "FlorIQ indoor growing atmosphere",
+    script: "Welcome.",
   },
   {
     id: "title",
@@ -242,23 +224,23 @@ export const slides: Slide[] = [
     tiers: [
       {
         name: "Starter",
-        price: "$115",
+        price: "TBD",
         items: ["Four plantation pods", "Automated light control", "Soil moisture & water monitor"],
       },
       {
         name: "Standard",
-        price: "$129",
+        price: "TBD",
         featured: true,
         items: ["Everything in Starter", "Environmental sensing", "Mobile app access"],
       },
       {
         name: "Premium",
-        price: "$199",
+        price: "TBD",
         items: ["Scalable multi-pod system", "Centralized fleet monitoring", "Custom automation & integration"],
       },
     ],
     script:
-      "Estimated pricing. Starter at one hundred fifteen dollars with four pods, automated light, and moisture monitoring. Standard at one hundred twenty-nine dollars adds environmental sensing and mobile app access. Premium at one hundred ninety-nine dollars is built for multi-pod systems, fleet monitoring, and custom automation.",
+      "Estimated pricing — figures to be determined. Starter includes four pods, automated light, and moisture monitoring. Standard adds environmental sensing and mobile app access. Premium is built for multi-pod systems, fleet monitoring, and custom automation.",
   },
   {
     id: "business",
@@ -282,7 +264,7 @@ export const slides: Slide[] = [
         body: "Sold with pods and as ongoing refills.",
       },
       {
-        title: "AI Care Plan · $4.99/mo",
+        title: "AI Care Plan · TBD",
         body: "Recurring guided automation, alerts, and care support.",
       },
       {
@@ -294,9 +276,9 @@ export const slides: Slide[] = [
         body: "Packages for developers, retailers, and larger deployments.",
       },
     ],
-    note: "Core model: hardware around $129/unit paired with a $4.99 monthly care plan — then pods and nutrients keep the relationship alive.",
+    note: "Core model: hardware tiers (pricing TBD) paired with a monthly AI Care Plan (pricing TBD) — then pods and nutrients keep the relationship alive.",
     script:
-      "Our business model is hardware first, then what the plant needs next. We sell Starter, Standard, and Premium units, then earn again through seed pods, nutrients, and accessories. A four dollar ninety-nine monthly care plan adds recurring software value. For commercial sites we offer maintenance subscriptions and bulk installation packages. In short: a unit on the counter, then a recurring relationship around growing.",
+      "Our business model is hardware first, then what the plant needs next. We sell Starter, Standard, and Premium units, then earn again through seed pods, nutrients, and accessories. A monthly AI Care Plan — pricing to be determined — adds recurring software value. For commercial sites we offer maintenance subscriptions and bulk installation packages. In short: a unit on the counter, then a recurring relationship around growing.",
   },
   {
     id: "audience",

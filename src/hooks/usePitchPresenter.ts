@@ -37,8 +37,6 @@ const CUE_LEAD_SEC = 0.24;
 type Options = {
   index: number;
   goTo: (next: number) => void;
-  /** Opening dua waits for fullscreen before VO / reveal sync. */
-  isFullscreen?: boolean;
 };
 
 /** "server" = /api/tts MP3 (Edge); "browser" = speechSynthesis fallback */
@@ -82,19 +80,9 @@ function chunkSpokenScript(text: string): string[] {
 }
 
 /** Prefer an upbeat, clear female/neutral English system voice for browser fallback. */
-function pickPresenterVoice(preferArabic = false): SpeechSynthesisVoice | null {
+function pickPresenterVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
-
-  if (preferArabic) {
-    const arabic = voices.filter((v) => /^ar/i.test(v.lang));
-    if (arabic.length) {
-      const preferred =
-        arabic.find((v) => /hamed|saudi|zariyah|naayf|neural/i.test(v.name)) ||
-        arabic[0];
-      return preferred;
-    }
-  }
 
   const scoreVoice = (voice: SpeechSynthesisVoice) => {
     const name = voice.name.toLowerCase();
@@ -137,7 +125,7 @@ function pickPresenterVoice(preferArabic = false): SpeechSynthesisVoice | null {
  * First start needs a user click (browser gesture rules). After that, slides
  * auto-advance and keep speaking. Slide click still pauses / resumes.
  */
-export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options) {
+export function usePitchPresenter({ index, goTo }: Options) {
   const [mode, setMode] = useState<PresenterMode>("manual");
   const [speaking, setSpeaking] = useState(false);
   /** Mid-utterance pause (click the slide to resume) */
@@ -149,15 +137,12 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
   const modeRef = useRef<PresenterMode>("manual");
   const indexRef = useRef(index);
   const goToRef = useRef(goTo);
-  const isFullscreenRef = useRef(isFullscreen);
   const runIdRef = useRef(0);
   const speakTimerRef = useRef<number | null>(null);
   const resumeTimerRef = useRef<number | null>(null);
   const pausedRef = useRef(false);
   /** When true, the next index change should auto-speak (slide-to-slide). */
   const autoContinueRef = useRef(false);
-  /** Auto on dua before fullscreen — speak once reveal is allowed. */
-  const pendingDuaSpeakRef = useRef(false);
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const voAudioRef = useRef<HTMLAudioElement | null>(null);
   const engineRef = useRef<VoiceEngine>("browser");
@@ -443,30 +428,6 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
     setSpeaking(false);
   }, [clearTimers, setPausedState, stopBgm, stopServerAudio, clearPrefetch, resetHighlight]);
 
-  // Keep fullscreen ref in sync; start/stop dua VO with the reveal.
-  useEffect(() => {
-    const wasFullscreen = isFullscreenRef.current;
-    isFullscreenRef.current = isFullscreen;
-
-    const onDua = slides[indexRef.current]?.kind === "dua";
-    if (!onDua) return;
-
-    if (isFullscreen && !wasFullscreen) {
-      if (modeRef.current === "auto" && pendingDuaSpeakRef.current) {
-        pendingDuaSpeakRef.current = false;
-        speakSlideRef.current(indexRef.current, false);
-      }
-      return;
-    }
-
-    if (!isFullscreen && wasFullscreen && modeRef.current === "auto") {
-      pendingDuaSpeakRef.current = true;
-      stopSpeech();
-      // stopSpeech clears auto-continue; keep pending so re-enter restarts VO.
-      pendingDuaSpeakRef.current = true;
-    }
-  }, [isFullscreen, stopSpeech]);
-
   const advanceAfterVo = useCallback(
     (slideIndex: number, runId: number) => {
       if (runIdRef.current !== runId) return;
@@ -567,10 +528,7 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
       clearHighlightTimer();
       setHighlightId(null);
 
-      const preferArabic =
-        Boolean(slides[slideIndex]?.voice?.startsWith("ar-")) ||
-        /[\u0600-\u06FF]/.test(spokenScript);
-      const preferred = pickPresenterVoice(preferArabic);
+      const preferred = pickPresenterVoice();
       let chunkIndex = 0;
       pendingBrowserChunkRef.current = null;
 
@@ -615,14 +573,14 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
         syncChunkHighlight(chunkIndex);
 
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = preferArabic ? 0.9 : 1.05;
-        utterance.pitch = preferArabic ? 1 : 1.05;
+        utterance.rate = 1.05;
+        utterance.pitch = 1.05;
         utterance.volume = 1;
-        utterance.lang = preferArabic ? "ar-SA" : "en-US";
+        utterance.lang = "en-US";
 
         if (preferred) {
           utterance.voice = preferred;
-          utterance.lang = preferred.lang || (preferArabic ? "ar-SA" : "en-US");
+          utterance.lang = preferred.lang || "en-US";
         }
 
         utterance.onstart = () => {
@@ -777,21 +735,6 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
       const slide = slides[slideIndex];
       if (!slide) return;
 
-      // Opening dua: do not speak Arabic until fullscreen reveal.
-      if (slide.kind === "dua" && !isFullscreenRef.current) {
-        pendingDuaSpeakRef.current = modeRef.current === "auto";
-        runIdRef.current += 1;
-        clearTimers();
-        setPausedState(false);
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
-        stopServerAudio();
-        setSpeaking(false);
-        return;
-      }
-      pendingDuaSpeakRef.current = false;
-
       const runId = ++runIdRef.current;
       clearTimers();
       setPausedState(false);
@@ -805,13 +748,7 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
       stopServerAudio();
 
       const spokenScript = prepareSpokenScript(slide.script);
-      // After fullscreen reveal, give the first ayah fade a beat before VO.
-      const delay =
-        slide.kind === "dua" && !fromUserGesture
-          ? 420
-          : fromUserGesture
-            ? 40
-            : 280;
+      const delay = fromUserGesture ? 40 : 280;
 
       speakTimerRef.current = window.setTimeout(() => {
         if (runIdRef.current !== runId || modeRef.current !== "auto") return;
@@ -945,7 +882,6 @@ export function usePitchPresenter({ index, goTo, isFullscreen = false }: Options
     (nextMode: PresenterMode) => {
       if (nextMode === "manual") {
         autoContinueRef.current = false;
-        pendingDuaSpeakRef.current = false;
         modeRef.current = "manual";
         setMode("manual");
         stopSpeech();
